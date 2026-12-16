@@ -66,6 +66,8 @@ def download_roblox_file(name, filename):
         return False
 
 class api:
+    def __init__(self):
+        self._window = None  # 1. Инициализируем атрибут здесь
     def run(self):
         installer_path = os.path.join(dir, "RobloxPlayerInstaller.exe")
         if not os.path.exists(installer_path):
@@ -145,9 +147,13 @@ class api:
             return False
     def github(self):
          webbrowser.open_new_tab("https://github.com/Cat-NS/NecoBlox")
+    def close(self):
+        if w.windows:
+            w.windows[0].destroy()
+            os._exit(0)
 class main:
     print("Running!")
     index_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
     index_url = f"file:///{index_path.replace(os.sep, '/')}"
-    w.create_window("NecoBlox V3.0", url=index_url, js_api=api())
+    w.create_window("NecoBlox V3.1", url=index_url, js_api=api(), frameless=True,easy_drag=False,transparent=True,resizable=False,)
     w.start()
