@@ -1,60 +1,544 @@
 <!DOCTYPE html>
+<html lang="ru">
 <head>
-    <style>
-        
-.gradient-title {
-  /* Цвета: от фиолетового (#8a2be2) до оранжевого (#ff7f50) слева направо */
-  background: linear-gradient(to right, #8a2be2, #ff7f50);
-  
-  /* Магия обрезки фона по форме букв */
-  -webkit-background-clip: text;
-  background-clip: text;
-  
-  /* Делаем сам текст прозрачным, чтобы просвечивал градиент */
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  
-  /* Дополнительно: делаем шрифт жирнее и крупнее для лучшего эффекта */
-  font-family: sans-serif;
-  font-weight: bold;
-  font-size: 2rem; 
-  display: inline-block; /* Защищает градиент от растягивания на всю ширину строки */
-}
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      --w11-font: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --w11-card-bg: rgba(255, 255, 255, 0.82);
+      --w11-card-border: rgba(255, 255, 255, 0.45);
+      --w11-text: #1a1a1a;
+      --w11-text-sec: #4a4a4a;
 
-  
-    
-        body { background-color: #1a1a1a; color: #ffffff; font-family: sans-serif; padding: 30px; }
-        .yellow-text { color: #ffeb3b; }
-        .red-text { color: #f44336; }
-        /* Стили для кнопок */
-        button { 
-            background: #333; color: white; border: 1px solid #555; 
-            padding: 5px 15px; margin-right: 5px; cursor: pointer; border-radius: 4px; 
-        }
-        button:hover { background: #444; }
-    </style>
+      /* Стандартная кнопка */
+      --btn-bg: rgba(255, 255, 255, 0.88);
+      --btn-border: rgba(0, 0, 0, 0.08);
+      --btn-border-bottom: rgba(0, 0, 0, 0.22);
+      --btn-hover: rgba(255, 255, 255, 0.98);
+      --btn-active: rgba(240, 240, 240, 0.85);
 
+      /* Акцентная кнопка */
+      --accent-bg: #0067b8;
+      --accent-border: rgba(0, 0, 0, 0.1);
+      --accent-border-bottom: rgba(0, 0, 0, 0.4);
+      --accent-hover: #005da6;
+      --accent-active: #005292;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: transparent;
+      font-family: var(--w11-font);
+      color: #ffffff;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Внешняя веб-рамка окна */
+    .window-frame {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(135deg, #e81123 0%, #0067b8 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Верхняя панель окна (Titlebar) */
+    .w11-titlebar {
+      height: 36px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0 0 14px;
+      background: rgba(15, 23, 42, 0.25);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      user-select: none;
+      z-index: 10;
+    }
+
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .titlebar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff7f50, #8a2be2);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+    }
+
+    .titlebar-controls {
+      display: flex;
+      height: 100%;
+    }
+
+    .titlebar-btn {
+      width: 44px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .titlebar-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .titlebar-btn.close:hover {
+      background: #e81123;
+    }
+
+    /* Прокручиваемая область внутри рамки */
+    .window-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 20px 16px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .window-content::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .window-content::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 3px;
+    }
+
+    /* Канвас для шлейфа курсора и частиц клика */
+    #cursor-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .main-wrapper {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    h3 {
+      margin: 8px 0 2px 4px;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .title-badge {
+      background: rgba(255, 255, 255, 0.92);
+      padding: 6px 12px;
+      border-radius: 6px;
+      width: fit-content;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      margin-bottom: 4px;
+    }
+
+    .gradient-title {
+      background: linear-gradient(to right, #8a2be2, #ff7f50);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      font-family: var(--w11-font);
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin: 0;
+      display: inline-block;
+    }
+
+    /* Фирменный DIV-контейнер в стиле Windows 11 */
+    .w11-div {
+      background: var(--w11-card-bg);
+      backdrop-filter: blur(28px) saturate(140%);
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      border: 1px solid var(--w11-card-border);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Базовые стили и эффекты для всех кнопок */
+    .w11-btn,
+    .w11-btn-accent,
+    .w11-btn-ascent {
+      position: relative;
+      overflow: hidden;
+      font-family: var(--w11-font);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      padding: 9px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  background-color 0.18s ease,
+                  box-shadow 0.18s ease,
+                  border-color 0.18s ease;
+    }
+
+    /* Обычная кнопка */
+    .w11-btn {
+      background: var(--btn-bg);
+      color: var(--w11-text);
+      border: 1px solid var(--btn-border);
+      border-bottom-color: var(--btn-border-bottom);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .w11-btn:hover {
+      background: var(--btn-hover);
+      transform: scale(1.025) translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      border-color: rgba(0, 103, 184, 0.35);
+    }
+
+    .w11-btn:active {
+      background: var(--btn-active);
+      transform: scale(0.97) translateY(0);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Акцентная кнопка */
+    .w11-btn-accent,
+    .w11-btn-ascent {
+      background: var(--accent-bg);
+      color: #ffffff;
+      border: 1px solid var(--accent-border);
+      border-bottom-color: var(--accent-border-bottom);
+      box-shadow: 0 2px 6px rgba(0, 103, 184, 0.25);
+    }
+
+    .w11-btn-accent:hover,
+    .w11-btn-ascent:hover {
+      background: var(--accent-hover);
+      transform: scale(1.025) translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 103, 184, 0.45), 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    .w11-btn-accent:active,
+    .w11-btn-ascent:active {
+      background: var(--accent-active);
+      transform: scale(0.97) translateY(0);
+      box-shadow: 0 2px 4px rgba(0, 103, 184, 0.3);
+    }
+
+    /* 1. Диагональный блик при наведении */
+    .w11-btn::before,
+    .w11-btn-accent::before,
+    .w11-btn-ascent::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.45),
+        transparent
+      );
+      transform: skewX(-25deg);
+      pointer-events: none;
+    }
+
+    .w11-btn:hover::before,
+    .w11-btn-accent:hover::before,
+    .w11-btn-ascent:hover::before {
+      animation: shine 0.65s ease;
+    }
+
+    @keyframes shine {
+      100% {
+        left: 160%;
+      }
+    }
+
+    /* 2. Подсветка под курсором внутри кнопки (Fluent Reveal) */
+    .w11-btn::after,
+    .w11-btn-accent::after,
+    .w11-btn-ascent::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle 90px at var(--x, 50%) var(--y, 50%),
+        rgba(255, 255, 255, 0.35),
+        transparent 80%
+      );
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .w11-btn::after {
+      background: radial-gradient(
+        circle 90px at var(--x, 50%) var(--y, 50%),
+        rgba(0, 103, 184, 0.16),
+        transparent 80%
+      );
+    }
+
+    .w11-btn:hover::after,
+    .w11-btn-accent:hover::after,
+    .w11-btn-ascent:hover::after {
+      opacity: 1;
+    }
+
+    /* 3. Волна при клике (Ripple) */
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: ripple-anim 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .w11-btn .ripple-wave {
+      background: rgba(0, 103, 184, 0.25);
+    }
+
+    .w11-btn-accent .ripple-wave,
+    .w11-btn-ascent .ripple-wave {
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    @keyframes ripple-anim {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    .footer-text {
+      margin: 4px 0 0 0;
+      font-size: 11px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.75);
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
-    <h2> Hello dear user! </h2>
-    <h3 class="gradient-title">  Using v3.0 NecoBlox version </h3>
-    <h3> Main </h3>
-    <p>
-        <button onclick="window.pywebview.api.run()">Run Roblox</button>
-        <button onclick="window.pywebview.api.runstudio()">Run Studio</button>
-    </p>
-    <h3> For Russia users </h3>
-    <p>
-        <button onclick="window.pywebview.api.fixicons()">Fix Roblox images (For russian users)</button>
-    </p>
-    <h3> Other </h3>
-    <p>
-        <button onclick="window.pywebview.api.rerun()">Update Roblox / ReInstall</button>
-        <button onclick="window.pywebview.api.restudio()">Update Roblox Studio / ReInstall</button>
-    </p>
-    <p>
-        <button onclick="window.pywebview.api.github()">Github</button>
-    </p>
-    <h6 style="color: #585858;">NecoStudio INC. 2026 version</h6>
-    <h6 style="color: #585858;">Thanks for GEMINI / Google ai search because he helped with style and html api</h6>
+  <canvas id="cursor-canvas"></canvas>
+
+  <div class="window-frame">
+    <!-- Шапка веб-рамки окна -->
+    <div class="w11-titlebar pywebview-drag-region">
+      <div class="titlebar-left">
+        <span><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -0.125em;"><path fill-rule="evenodd" d="M6.2 1.2L10.3 5.5L15.1 6.7L20.8 4.8L19.4 10.6L21.5 18.8L6.5 22.6L2.7 7.6ZM10.8 11.1L10.1 14.1L13.1 14.8L13.8 11.8Z"/></svg>
+</span>
+        <span>NecoBlox Launcher v3.1</span>
+      </div>
+      <div class="titlebar-controls">
+        <button class="titlebar-btn github" title="Github" onclick="window.pywebview.api.github()"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -0.125em;"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg></button>
+        <button class="titlebar-btn close" title="Close" onclick="window.pywebview.api.close()">&#10005;</button>
+      </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="window-content">
+      <div class="main-wrapper">
+        <div class="w11-div">
+          <h3 class="gradient-title">Using v3.1 NecoBlox version</h3>
+          <h2 style="color: black;">Hello dear user!</h2>
+        </div>
+
+
+        <div class="w11-div">
+          <h3 style="color: black;">Main</h3>
+          <button onclick="window.pywebview.api.run()" class="w11-btn-ascent"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -0.125em;"><path d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/></svg>
+ Run Roblox</button>
+          <button onclick="window.pywebview.api.runstudio()" class="w11-btn-ascent"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -0.125em;"><path d="M5.075.002 0 18.892l13.644 3.681 1.414-5.273-5.282-1.453 1.414-5.273 10.735 2.952L24 5.108Zm3.851 18.89-1.414 5.273 11.414 3.08 5.075-18.89-5.282-1.453-3.661 13.617-6.132-1.627Z" transform="scale(0.88) translate(1.5, 0.5)"/></svg>
+ Run Studio</button>
+        </div>
+        <div class="w11-div">
+          <h3 style="color: black;">Misc</h3>
+          <button onclick="window.pywebview.api.fixicons()" class="w11-btn">Fix Roblox images</button>
+
+        </div>
+        <div class="w11-div">
+          <h3 style="color: black;">Roblox Manage</h3>
+          <button onclick="window.pywebview.api.rerun()" class="w11-btn">Update Roblox / ReInstall</button>
+          <button onclick="window.pywebview.api.restudio()" class="w11-btn">Update Roblox Studio / ReInstall</button>
+        </div>
+        <div class="w11-div">
+          <h3 style="color: black;">ChangeLog</h3>
+          <h3 style="color: black;">-- Changed design</h3>
+          <h3 style="color: black;">-- Changed categorys names (from For Russian users to Misc, From (nothing writen) to Roblox Manage)</h3>
+        </div>
+        <h6 class="footer-text">NecoStudio INC. 2026 version</h6>
+        <h6 class="footer-text">Thanks for GEMINI / Google ai search because he helped with style and html api and html effects like cursor trail</h6>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.w11-btn, .w11-btn-accent, .w11-btn-ascent');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('mousemove', e => {
+        const rect = btn.getBoundingClientRect();
+        btn.style.setProperty('--x', `${e.clientX - rect.left}px`);
+        btn.style.setProperty('--y', `${e.clientY - rect.top}px`);
+      });
+
+      btn.addEventListener('mousedown', e => {
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple-wave');
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 550);
+      });
+    });
+
+    const canvas = document.getElementById('cursor-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const trail = [];
+    const sparks = [];
+    const maxTrail = 22;
+
+    window.addEventListener('mousemove', e => {
+      trail.push({ x: e.clientX, y: e.clientY, life: 1 });
+      if (trail.length > maxTrail) {
+        trail.shift();
+      }
+    });
+
+    window.addEventListener('mousedown', e => {
+      for (let i = 0; i < 12; i++) {
+        const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.4;
+        const speed = 1.8 + Math.random() * 2.5;
+        sparks.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          size: 2 + Math.random() * 2
+        });
+      }
+    });
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < trail.length; i++) {
+        const p = trail[i];
+        p.life -= 0.045;
+
+        if (i > 0 && p.life > 0) {
+          const prev = trail[i - 1];
+          const ratio = i / trail.length;
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${p.life * 0.65})`;
+          ctx.lineWidth = ratio * 6;
+          ctx.lineCap = 'round';
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = 'rgba(130, 210, 255, 0.9)';
+          ctx.stroke();
+        }
+      }
+
+      while (trail.length > 0 && trail[0].life <= 0) {
+        trail.shift();
+      }
+
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vx *= 0.94;
+        s.vy *= 0.94;
+        s.life -= 0.035;
+
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.life})`;
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
 </body>
+</html>
